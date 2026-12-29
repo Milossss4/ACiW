@@ -77,9 +77,22 @@ export const ProfilePage: React.FC = () => {
     <div className="grid gap-6 lg:grid-cols-2">
       <form onSubmit={saveProfile} className="space-y-4 rounded-xl border border-slate-800 bg-slate-900/70 p-5">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-xl font-bold">{me?.display_name ?? "Profil"}</h1>
-            <p className="text-xs text-slate-400">@{me?.username}</p>
+          <div className="flex items-center gap-3">
+            {me?.avatar_url ? (
+              <img
+                src={me.avatar_url}
+                alt={me.display_name}
+                className="h-12 w-12 rounded-full border border-slate-700 object-cover"
+              />
+            ) : (
+              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/20 text-lg font-bold text-emerald-300">
+                {(me?.display_name || "U").slice(0, 1).toUpperCase()}
+              </div>
+            )}
+            <div>
+              <h1 className="text-xl font-bold">{me?.display_name ?? "Profil"}</h1>
+              <p className="text-xs text-slate-400">@{me?.username}</p>
+            </div>
           </div>
           <div className="flex gap-4 text-center text-xs">
             <div>
@@ -153,10 +166,23 @@ export const ProfilePage: React.FC = () => {
                 key={u.id}
                 className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2.5"
               >
-                <div>
-                  <div className="text-sm font-semibold">{u.display_name}</div>
-                  <div className="text-xs text-slate-400">
-                    @{u.username} • {u.followers_count} obserwujących
+                <div className="flex items-center gap-2.5">
+                  {u.avatar_url ? (
+                    <img
+                      src={u.avatar_url}
+                      alt={u.display_name}
+                      className="h-8 w-8 rounded-full border border-slate-700 object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-800 text-xs font-bold text-slate-300">
+                      {u.display_name.slice(0, 1).toUpperCase()}
+                    </div>
+                  )}
+                  <div>
+                    <div className="text-sm font-semibold">{u.display_name}</div>
+                    <div className="text-xs text-slate-400">
+                      @{u.username} • {u.followers_count} obserwujących
+                    </div>
                   </div>
                 </div>
                 <button

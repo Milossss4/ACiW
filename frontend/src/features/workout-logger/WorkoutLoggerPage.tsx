@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { CheckCircle2, History, Plus, Trash2, Trophy } from "lucide-react";
+import { CheckCircle2, History, Plus, Trash2, Trophy, XCircle } from "lucide-react";
 import { apiClient } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import {
@@ -16,7 +16,9 @@ export const WorkoutLoggerPage: React.FC = () => {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [freeTitle, setFreeTitle] = useState("Trening siłowy");
 
-  const [setDrafts, setSetDrafts] = useState<Record<string, { weight: string; reps: string }>>({});
+  const [setDrafts, setSetDrafts] = useState<
+    Record<string, { weight: string; reps: string; notes: string }>
+  >({});
   const [exHistory, setExHistory] = useState<Record<string, ExerciseHistoryEntry[]>>({});
 
   const [publishPublic, setPublishPublic] = useState(true);
@@ -78,12 +80,25 @@ export const WorkoutLoggerPage: React.FC = () => {
 
   const addSet = async (sessionExerciseId: string) => {
     if (!active) return;
-    const draft = setDrafts[sessionExerciseId] || { weight: "60", reps: "10" };
+    const draft = setDrafts[sessionExerciseId] || { weight: "60", reps: "10", notes: "" };
     await apiClient.post(`/workouts/sessions/${active.id}/exercises/${sessionExerciseId}/sets`, {
       weight_kg: Number(draft.weight),
       reps: Number(draft.reps),
       set_type: "WORKING",
+      notes: draft.notes?.trim() || null,
     });
+    setSetDrafts((prev) => ({
+      ...prev,
+      [sessionExerciseId]: { ...draft, notes: "" },
+    }));
+    await loadAll();
+  };
+
+  const cancelWorkout = async () => {
+    if (!active) return;
+    await apiClient.post(`/workouts/sessions/${active.id}/cancel`);
+    setActive(null);
+    setFinishNotes("");
     await loadAll();
   };
 
@@ -183,7 +198,7 @@ export const WorkoutLoggerPage: React.FC = () => {
           </div>
 
           {active.exercises.map((se) => {
-            const draft = setDrafts[se.id] || { weight: "60", reps: "10" };
+            const draft = setDrafts[se.id] || { weight: "60", reps: "10", notes: "" };
             return (
               <div key={se.id} className="rounded-lg border border-slate-800 bg-slate-950/60 p-4 space-y-3">
                 <div className="flex items-center justify-between">
@@ -219,6 +234,7 @@ export const WorkoutLoggerPage: React.FC = () => {
                     >
                       <span>
                         Seria #{s.set_number}: <strong>{s.weight_kg} kg × {s.reps} powt.</strong>
+                        {s.notes && <span className="ml-2 text-xs text-slate-400">({s.notes})</span>}
                       </span>
                       <button
                         onClick={() => deleteSet(s.id)}
@@ -257,6 +273,18 @@ export const WorkoutLoggerPage: React.FC = () => {
                     placeholder="Powt."
                     className="w-24 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm"
                   />
+                  <input
+                    type="text"
+                    value={draft.notes}
+                    onChange={(e) =>
+                      setSetDrafts((prev) => ({
+                        ...prev,
+                        [se.id]: { ...draft, notes: e.target.value },
+                      }))
+                    }
+                    placeholder="Notatka (opcjonalnie)"
+                    className="min-w-[160px] flex-1 rounded-md border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm"
+                  />
                   <button
                     onClick={() => addSet(se.id)}
                     className="flex items-center gap-1 rounded-md bg-slate-700 px-3 py-1.5 text-sm font-medium hover:bg-slate-600"
@@ -286,12 +314,20 @@ export const WorkoutLoggerPage: React.FC = () => {
                 />
                 Opublikuj podsumowanie na Wallu
               </label>
-              <button
-                onClick={completeWorkout}
-                className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
-              >
-                <CheckCircle2 className="h-4 w-4" /> Zakończ trening
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={cancelWorkout}
+                  className="flex items-center gap-1.5 rounded-lg border border-rose-500/40 px-4 py-2 text-sm text-rose-300 hover:bg-rose-500/15"
+                >
+                  <XCircle className="h-4 w-4" /> Anuluj trening
+                </button>
+                <button
+                  onClick={completeWorkout}
+                  className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+                >
+                  <CheckCircle2 className="h-4 w-4" /> Zakończ trening
+                </button>
+              </div>
             </div>
           </div>
         </div>

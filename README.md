@@ -8,6 +8,7 @@ Rozproszona aplikacja webowa w architekturze mikroserwisowej (projekt z przedmio
 - [1. Struktura monorepo](docs/01-monorepo-structure.md)
 - [2. Schematy baz danych (ERD)](docs/02-database-schemas.md)
 - [3. Kontrakty REST API i zdarzenia Apache Kafka](docs/03-api-and-kafka-contracts.md)
+- [4. Przewodnik wdrożenia w chmurze (DOKS / AKS / GKE / EKS)](docs/04-cloud-deployment.md)
 
 ## Mikroserwisy
 

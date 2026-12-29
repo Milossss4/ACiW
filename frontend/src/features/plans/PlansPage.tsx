@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Globe, Lock, Play, Plus, Trash2 } from "lucide-react";
+import { Globe, Lock, Pencil, Play, Plus, Trash2 } from "lucide-react";
 import { apiClient } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { Exercise, PlanDay, WorkoutPlan } from "../../types";
@@ -12,6 +12,7 @@ export const PlansPage: React.FC = () => {
   const [plans, setPlans] = useState<WorkoutPlan[]>([]);
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [showBuilder, setShowBuilder] = useState(false);
+  const [editingPlanId, setEditingPlanId] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -93,20 +94,57 @@ export const PlansPage: React.FC = () => {
     setCustomExName("");
   };
 
+  const resetBuilder = () => {
+    setEditingPlanId(null);
+    setTitle("");
+    setDescription("");
+    setDifficulty("intermediate");
+    setVisibility("PUBLIC");
+    setDays([{ day_order: 1, name: "Dzień 1 (Push)", exercises: [] }]);
+    setShowBuilder(false);
+  };
+
+  const startEditPlan = (plan: WorkoutPlan) => {
+    setEditingPlanId(plan.id);
+    setTitle(plan.title);
+    setDescription(plan.description || "");
+    setDifficulty(plan.difficulty || "intermediate");
+    setVisibility(plan.visibility);
+    setDays(
+      plan.days.map((d) => ({
+        day_order: d.day_order,
+        name: d.name,
+        notes: d.notes,
+        exercises: d.exercises.map((ex) => ({
+          exercise_id: ex.exercise_id,
+          exercise_order: ex.exercise_order,
+          target_sets: ex.target_sets,
+          target_reps_min: ex.target_reps_min,
+          target_reps_max: ex.target_reps_max,
+          rest_seconds: ex.rest_seconds ?? 90,
+          notes: ex.notes,
+        })),
+      }))
+    );
+    setShowBuilder(true);
+  };
+
   const savePlan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
-    await apiClient.post("/plans", {
+    const body = {
       title,
       description: description || null,
       difficulty,
       visibility,
       days,
-    });
-    setTitle("");
-    setDescription("");
-    setDays([{ day_order: 1, name: "Dzień 1 (Push)", exercises: [] }]);
-    setShowBuilder(false);
+    };
+    if (editingPlanId) {
+      await apiClient.put(`/plans/${editingPlanId}`, body);
+    } else {
+      await apiClient.post("/plans", body);
+    }
+    resetBuilder();
     await loadData();
   };
 
@@ -144,7 +182,7 @@ export const PlansPage: React.FC = () => {
           <p className="text-sm text-slate-400">Twórz wielodniowe plany, publikuj na wallu i startuj treningi</p>
         </div>
         <button
-          onClick={() => setShowBuilder((s) => !s)}
+          onClick={() => (showBuilder ? resetBuilder() : setShowBuilder(true))}
           className="flex items-center gap-1.5 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
         >
           <Plus className="h-4 w-4" />
@@ -352,12 +390,23 @@ export const PlansPage: React.FC = () => {
             </button>
           </div>
 
-          <button
-            type="submit"
-            className="rounded-lg bg-emerald-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
-          >
-            Zapisz plan
-          </button>
+          <div className="flex gap-2">
+            <button
+              type="submit"
+              className="rounded-lg bg-emerald-500 px-5 py-2 text-sm font-semibold text-slate-950 hover:bg-emerald-400"
+            >
+              {editingPlanId ? "Zapisz zmiany" : "Zapisz plan"}
+            </button>
+            {editingPlanId && (
+              <button
+                type="button"
+                onClick={resetBuilder}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm text-slate-300 hover:bg-slate-800"
+              >
+                Anuluj edycję
+              </button>
+            )}
+          </div>
         </form>
       )}
 
@@ -385,7 +434,15 @@ export const PlansPage: React.FC = () => {
                   )}
                 </button>
                 <button
+                  onClick={() => startEditPlan(plan)}
+                  title="Edytuj plan"
+                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+                >
+                  <Pencil className="h-4 w-4" />
+                </button>
+                <button
                   onClick={() => deletePlan(plan.id)}
+                  title="Usuń plan"
                   className="rounded-md p-1.5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-400"
                 >
                   <Trash2 className="h-4 w-4" />

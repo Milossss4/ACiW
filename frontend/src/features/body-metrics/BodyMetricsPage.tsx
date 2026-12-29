@@ -14,9 +14,19 @@ import { apiClient } from "../../api/client";
 import { useAuth } from "../../auth/AuthContext";
 import { BodyMeasurement, MetricTrends } from "../../types";
 
+const CIRCUMFERENCE_OPTIONS = [
+  { key: "waist_cm", label: "Pas (cm)" },
+  { key: "chest_cm", label: "Klatka (cm)" },
+  { key: "biceps_cm", label: "Biceps (cm)" },
+  { key: "thigh_cm", label: "Udo (cm)" },
+  { key: "calf_cm", label: "Łydka (cm)" },
+] as const;
+
 export const BodyMetricsPage: React.FC = () => {
   const { authenticated, login } = useAuth();
   const [range, setRange] = useState<"30d" | "90d" | "365d" | "all">("90d");
+  const [secondaryMetric, setSecondaryMetric] =
+    useState<(typeof CIRCUMFERENCE_OPTIONS)[number]["key"]>("waist_cm");
   const [trends, setTrends] = useState<MetricTrends | null>(null);
 
   const [measuredAt, setMeasuredAt] = useState(() => new Date().toISOString().slice(0, 10));
@@ -174,7 +184,20 @@ export const BodyMetricsPage: React.FC = () => {
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-semibold">Trend: Waga (kg) vs Pas (cm)</h2>
+          <div className="flex items-center gap-3">
+            <h2 className="text-base font-semibold">Trend: Waga (kg) vs</h2>
+            <select
+              value={secondaryMetric}
+              onChange={(e) => setSecondaryMetric(e.target.value as any)}
+              className="rounded-md border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-200"
+            >
+              {CIRCUMFERENCE_OPTIONS.map((opt) => (
+                <option key={opt.key} value={opt.key}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="flex gap-4 text-xs text-slate-300">
             {trends?.weight_delta_kg != null && (
               <span>Zmiana wagi: <strong>{trends.weight_delta_kg > 0 ? "+" : ""}{trends.weight_delta_kg} kg</strong></span>
@@ -212,8 +235,10 @@ export const BodyMetricsPage: React.FC = () => {
                 <Line
                   yAxisId="right"
                   type="monotone"
-                  dataKey="waist_cm"
-                  name="Pas (cm)"
+                  dataKey={secondaryMetric}
+                  name={
+                    CIRCUMFERENCE_OPTIONS.find((o) => o.key === secondaryMetric)?.label ?? "Obwód (cm)"
+                  }
                   stroke="#818cf8"
                   strokeWidth={2}
                   connectNulls

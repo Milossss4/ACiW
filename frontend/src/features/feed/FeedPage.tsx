@@ -174,6 +174,17 @@ export const FeedPage: React.FC = () => {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <div className="flex items-center gap-2 text-sm">
+                      {post.author.avatar_url ? (
+                        <img
+                          src={post.author.avatar_url}
+                          alt={post.author.display_name}
+                          className="h-7 w-7 rounded-full border border-slate-700 object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-7 w-7 items-center justify-center rounded-full bg-emerald-500/20 text-xs font-bold text-emerald-300">
+                          {post.author.display_name.slice(0, 1).toUpperCase()}
+                        </div>
+                      )}
                       <span className="font-semibold text-white">{post.author.display_name}</span>
                       <span className="text-slate-400">@{post.author.username}</span>
                       <span className="text-slate-600">•</span>
@@ -257,6 +268,35 @@ export const FeedPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
+                    {Array.isArray(payload.prs) && payload.prs.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {payload.prs.map((pr: any, idx: number) => (
+                          <span
+                            key={idx}
+                            className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs text-amber-300"
+                          >
+                            <Trophy className="h-3 w-3" />
+                            {pr.exercise_name}: {pr.weight_kg}kg×{pr.reps} ({pr.record_type})
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {Array.isArray(payload.exercises) && payload.exercises.length > 0 && (
+                      <div className="space-y-1.5 border-t border-slate-800 pt-2 text-xs">
+                        {payload.exercises.map((ex: any, idx: number) => (
+                          <div key={idx} className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="font-medium text-slate-200">{ex.exercise_name}</span>
+                            <span className="text-slate-400">
+                              {Array.isArray(ex.sets)
+                                ? ex.sets
+                                    .map((s: any) => `${s.weight_kg}kg×${s.reps}${s.is_pr ? " ★" : ""}`)
+                                    .join("  •  ")
+                                : ""}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
                 )}
 

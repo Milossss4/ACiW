@@ -2,6 +2,7 @@ global:
   imageRegistry: workout-platform
   imageTag: dev
   imagePullPolicy: IfNotPresent
+  imagePullSecrets: []
   environment: local
 
 ingress:
@@ -11,6 +12,19 @@ ingress:
   tls:
     enabled: false
     secretName: workout-platform-tls
+    clusterIssuer: ""
+
+certManager:
+  createClusterIssuer: false
+  issuerName: letsencrypt-prod
+  email: admin@example.com
+  acmeServer: https://acme-v02.api.letsencrypt.org/directory
+
+monitoring:
+  serviceMonitor:
+    enabled: false
+    interval: 15s
+    labels: {}
 
 commonEnv:
   LOG_LEVEL: INFO
@@ -18,13 +32,16 @@ commonEnv:
   KAFKA_ENABLED: "true"
   VALKEY_URL: redis://valkey:6379/0
   KEYCLOAK_JWKS_URL: http://keycloak:8080/auth/realms/workout-platform/protocol/openid-connect/certs
-  KEYCLOAK_ISSUER: http://localhost/auth/realms/workout-platform
+  KEYCLOAK_ISSUER: http://localhost:8090/auth/realms/workout-platform
+  CORS_ORIGINS: http://localhost:8090,http://localhost,http://localhost:5173
   AUTH_TRUST_GATEWAY_HEADERS: "true"
   USER_SERVICE_URL: http://user-service:8001
   WORKOUT_PLAN_SERVICE_URL: http://workout-plan-service:8002
   TRAINING_LOG_SERVICE_URL: http://training-log-service:8003
   BODY_METRICS_SERVICE_URL: http://body-metrics-service:8004
   SOCIAL_FEED_SERVICE_URL: http://social-feed-service:8005
+
+existingDbSecret: ""
 
 secrets:
   userDbUrl: postgresql+asyncpg://user_svc:user_svc_local_pw@postgres:5432/user_db
@@ -39,6 +56,9 @@ services:
     port: 8000
     replicas: 1
     dbSecretKey: ""
+    pdb:
+      enabled: false
+      minAvailable: 1
     resources:
       requests:
         cpu: 50m
@@ -54,6 +74,9 @@ services:
     port: 8001
     replicas: 1
     dbSecretKey: userDbUrl
+    pdb:
+      enabled: false
+      minAvailable: 1
     resources:
       requests:
         cpu: 50m
@@ -69,6 +92,9 @@ services:
     port: 8002
     replicas: 1
     dbSecretKey: workoutPlanDbUrl
+    pdb:
+      enabled: false
+      minAvailable: 1
     resources:
       requests:
         cpu: 50m
@@ -84,6 +110,9 @@ services:
     port: 8003
     replicas: 1
     dbSecretKey: trainingLogDbUrl
+    pdb:
+      enabled: false
+      minAvailable: 1
     resources:
       requests:
         cpu: 50m
@@ -102,6 +131,9 @@ services:
     port: 8004
     replicas: 1
     dbSecretKey: bodyMetricsDbUrl
+    pdb:
+      enabled: false
+      minAvailable: 1
     resources:
       requests:
         cpu: 50m
@@ -117,6 +149,9 @@ services:
     port: 8005
     replicas: 1
     dbSecretKey: socialFeedDbUrl
+    pdb:
+      enabled: false
+      minAvailable: 1
     resources:
       requests:
         cpu: 75m

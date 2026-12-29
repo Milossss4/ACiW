@@ -17,6 +17,10 @@ spec:
         app: frontend
         {{- include "workout-platform.labels" . | nindent 8 }}
     spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
       containers:
         - name: frontend
           image: "{{ .Values.global.imageRegistry }}/frontend:{{ .Values.global.imageTag }}"
