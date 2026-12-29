@@ -34,7 +34,7 @@ jobs:
 
       - name: Install dependencies and run pytest for ${{ matrix.service }}
         run: |
-          uv venv .venv
+          uv venv --clear .venv
           uv pip install --python .venv/bin/python ./libs/shared
           uv pip install --python .venv/bin/python -r "services/${{ matrix.service }}/pyproject.toml" --extra dev
           PYTHONPATH="libs/shared:services/${{ matrix.service }}" .venv/bin/pytest "services/${{ matrix.service }}/tests" -v
