@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workout-platform.local/schemas/events/workout.completed.v1.json",
+  "title": "workout.completed.v1",
+  "type": "object",
+  "required": ["event_id", "event_type", "event_version", "occurred_at", "producer", "payload"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "const": "workout.completed" },
+    "event_version": { "const": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "producer": { "type": "string" },
+    "correlation_id": { "type": ["string", "null"] },
+    "payload": {
+      "type": "object",
+      "required": ["session_id", "user_id", "title", "is_public", "duration_seconds", "total_volume_kg", "total_sets", "pr_count", "prs", "exercises"],
+      "properties": {
+        "session_id": { "type": "string", "format": "uuid" },
+        "user_id": { "type": "string", "format": "uuid" },
+        "author_username": { "type": ["string", "null"] },
+        "author_display_name": { "type": ["string", "null"] },
+        "title": { "type": "string" },
+        "notes": { "type": ["string", "null"] },
+        "is_public": { "type": "boolean" },
+        "duration_seconds": { "type": "integer", "minimum": 0 },
+        "total_volume_kg": { "type": "number", "minimum": 0 },
+        "total_sets": { "type": "integer", "minimum": 0 },
+        "pr_count": { "type": "integer", "minimum": 0 },
+        "prs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["exercise_name", "record_type", "weight_kg", "reps", "value"],
+            "properties": {
+              "exercise_name": { "type": "string" },
+              "record_type": { "type": "string" },
+              "weight_kg": { "type": "number" },
+              "reps": { "type": "integer" },
+              "value": { "type": "number" }
+            }
+          }
+        },
+        "exercises": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["exercise_name", "sets"],
+            "properties": {
+              "exercise_name": { "type": "string" },
+              "sets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["reps", "weight_kg", "is_pr"],
+                  "properties": {
+                    "reps": { "type": "integer" },
+                    "weight_kg": { "type": "number" },
+                    "is_pr": { "type": "boolean" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

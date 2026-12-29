@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workout-platform.local/schemas/events/post.interacted.v1.json",
+  "title": "post.interacted.v1",
+  "type": "object",
+  "required": ["event_id", "event_type", "event_version", "occurred_at", "producer", "payload"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "const": "post.interacted" },
+    "event_version": { "const": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "producer": { "type": "string" },
+    "correlation_id": { "type": ["string", "null"] },
+    "payload": {
+      "type": "object",
+      "required": ["interaction_type", "actor_id", "target_owner_id", "target_id"],
+      "properties": {
+        "interaction_type": { "enum": ["POST_LIKED", "POST_COMMENTED", "PLAN_CLONED"] },
+        "actor_id": { "type": "string", "format": "uuid" },
+        "target_owner_id": { "type": "string", "format": "uuid" },
+        "target_id": { "type": "string", "format": "uuid" },
+        "metadata": { "type": "object" }
+      }
+    }
+  }
+}

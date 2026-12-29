@@ -1,0 +1,33 @@
+# Nadpisania dla środowiska produkcyjnego w chmurze (DOKS / AKS)
+global:
+  imageRegistry: ghcr.io/milossss4/workout-platform
+  imageTag: latest
+  imagePullPolicy: Always
+  environment: production
+
+ingress:
+  host: workout.example.com
+  tls:
+    enabled: true
+    secretName: workout-platform-tls
+
+commonEnv:
+  LOG_LEVEL: INFO
+  KEYCLOAK_ISSUER: https://workout.example.com/auth/realms/workout-platform
+
+# W chmurze hasła i adresy baz wstrzykuj przez osobny values-secrets.yaml lub ExternalSecrets
+services:
+  social-feed-service:
+    replicas: 2
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 6
+      targetCPUUtilizationPercentage: 60
+  training-log-service:
+    replicas: 2
+    hpa:
+      enabled: true
+      minReplicas: 2
+      maxReplicas: 5
+      targetCPUUtilizationPercentage: 70

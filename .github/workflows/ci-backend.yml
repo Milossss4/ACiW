@@ -1,0 +1,41 @@
+name: CI Backend
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "libs/shared/**"
+      - "services/**"
+      - ".github/workflows/ci-backend.yml"
+  pull_request:
+    paths:
+      - "libs/shared/**"
+      - "services/**"
+
+jobs:
+  test-services:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - api-gateway
+          - user-service
+          - workout-plan-service
+          - training-log-service
+          - body-metrics-service
+          - social-feed-service
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and run pytest for ${{ matrix.service }}
+        run: |
+          uv venv .venv
+          uv pip install --python .venv/bin/python ./libs/shared
+          uv pip install --python .venv/bin/python -e "./services/${{ matrix.service }}[dev]"
+          PYTHONPATH="services/${{ matrix.service }}" .venv/bin/pytest "services/${{ matrix.service }}/tests" -v
+          .venv/bin/ruff check libs/shared "services/${{ matrix.service }}"

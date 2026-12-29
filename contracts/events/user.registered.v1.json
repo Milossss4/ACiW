@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://workout-platform.local/schemas/events/user.registered.v1.json",
+  "title": "user.registered.v1",
+  "type": "object",
+  "required": ["event_id", "event_type", "event_version", "occurred_at", "producer", "payload"],
+  "properties": {
+    "event_id": { "type": "string", "format": "uuid" },
+    "event_type": { "const": "user.registered" },
+    "event_version": { "const": 1 },
+    "occurred_at": { "type": "string", "format": "date-time" },
+    "producer": { "type": "string" },
+    "correlation_id": { "type": ["string", "null"] },
+    "payload": {
+      "type": "object",
+      "required": ["user_id", "username", "email", "display_name"],
+      "properties": {
+        "user_id": { "type": "string", "format": "uuid" },
+        "username": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "display_name": { "type": "string" },
+        "avatar_url": { "type": ["string", "null"] }
+      }
+    }
+  }
+}

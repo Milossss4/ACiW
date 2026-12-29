@@ -1,0 +1,143 @@
+global:
+  imageRegistry: workout-platform
+  imageTag: dev
+  imagePullPolicy: IfNotPresent
+  environment: local
+
+ingress:
+  enabled: true
+  className: nginx
+  host: localhost
+  tls:
+    enabled: false
+    secretName: workout-platform-tls
+
+commonEnv:
+  LOG_LEVEL: INFO
+  KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  KAFKA_ENABLED: "true"
+  VALKEY_URL: redis://valkey:6379/0
+  KEYCLOAK_JWKS_URL: http://keycloak:8080/auth/realms/workout-platform/protocol/openid-connect/certs
+  KEYCLOAK_ISSUER: http://localhost/auth/realms/workout-platform
+  AUTH_TRUST_GATEWAY_HEADERS: "true"
+  USER_SERVICE_URL: http://user-service:8001
+  WORKOUT_PLAN_SERVICE_URL: http://workout-plan-service:8002
+  TRAINING_LOG_SERVICE_URL: http://training-log-service:8003
+  BODY_METRICS_SERVICE_URL: http://body-metrics-service:8004
+  SOCIAL_FEED_SERVICE_URL: http://social-feed-service:8005
+
+secrets:
+  userDbUrl: postgresql+asyncpg://user_svc:user_svc_local_pw@postgres:5432/user_db
+  workoutPlanDbUrl: postgresql+asyncpg://plan_svc:plan_svc_local_pw@postgres:5432/workout_plan_db
+  trainingLogDbUrl: postgresql+asyncpg://log_svc:log_svc_local_pw@postgres:5432/training_log_db
+  bodyMetricsDbUrl: postgresql+asyncpg://metrics_svc:metrics_svc_local_pw@postgres:5432/body_metrics_db
+  socialFeedDbUrl: postgresql+asyncpg://feed_svc:feed_svc_local_pw@postgres:5432/social_feed_db
+
+services:
+  api-gateway:
+    enabled: true
+    port: 8000
+    replicas: 1
+    dbSecretKey: ""
+    resources:
+      requests:
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+    hpa:
+      enabled: false
+
+  user-service:
+    enabled: true
+    port: 8001
+    replicas: 1
+    dbSecretKey: userDbUrl
+    resources:
+      requests:
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+    hpa:
+      enabled: false
+
+  workout-plan-service:
+    enabled: true
+    port: 8002
+    replicas: 1
+    dbSecretKey: workoutPlanDbUrl
+    resources:
+      requests:
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+    hpa:
+      enabled: false
+
+  training-log-service:
+    enabled: true
+    port: 8003
+    replicas: 1
+    dbSecretKey: trainingLogDbUrl
+    resources:
+      requests:
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        cpu: 300m
+        memory: 256Mi
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 4
+      targetCPUUtilizationPercentage: 70
+
+  body-metrics-service:
+    enabled: true
+    port: 8004
+    replicas: 1
+    dbSecretKey: bodyMetricsDbUrl
+    resources:
+      requests:
+        cpu: 50m
+        memory: 96Mi
+      limits:
+        cpu: 250m
+        memory: 256Mi
+    hpa:
+      enabled: false
+
+  social-feed-service:
+    enabled: true
+    port: 8005
+    replicas: 1
+    dbSecretKey: socialFeedDbUrl
+    resources:
+      requests:
+        cpu: 75m
+        memory: 128Mi
+      limits:
+        cpu: 400m
+        memory: 320Mi
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 5
+      targetCPUUtilizationPercentage: 65
+
+frontend:
+  enabled: true
+  port: 80
+  replicas: 1
+  resources:
+    requests:
+      cpu: 25m
+      memory: 32Mi
+    limits:
+      cpu: 100m
+      memory: 96Mi

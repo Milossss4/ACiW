@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: workout-platform-common-config
+  labels:
+    {{- include "workout-platform.labels" . | nindent 4 }}
+data:
+  ENVIRONMENT: {{ .Values.global.environment | quote }}
+  {{- range $k, $v := .Values.commonEnv }}
+  {{ $k }}: {{ $v | quote }}
+  {{- end }}

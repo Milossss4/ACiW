@@ -1,0 +1,22 @@
+name: CI Helm Charts
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "infra/helm/**"
+  pull_request:
+    paths:
+      - "infra/helm/**"
+
+jobs:
+  lint-helm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-helm@v4
+      - name: Lint and render local/cloud charts
+        run: |
+          helm lint infra/helm/workout-platform -f infra/helm/workout-platform/values.yaml -f infra/helm/workout-platform/values-local.yaml
+          helm lint infra/helm/workout-platform -f infra/helm/workout-platform/values.yaml -f infra/helm/workout-platform/values-cloud.yaml
+          helm template workout-platform infra/helm/workout-platform -f infra/helm/workout-platform/values.yaml -f infra/helm/workout-platform/values-local.yaml > /dev/null

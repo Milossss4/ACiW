@@ -1,0 +1,15 @@
+# Nadpisania dla lokalnego klastra Kubernetes w Docker Desktop
+global:
+  imageRegistry: workout-platform
+  imageTag: dev
+  imagePullPolicy: Never
+  environment: local
+
+ingress:
+  host: localhost
+  tls:
+    enabled: false
+
+commonEnv:
+  KEYCLOAK_ISSUER: http://localhost:8090/auth/realms/workout-platform
+  CORS_ORIGINS: http://localhost:8090,http://localhost,http://localhost:5173

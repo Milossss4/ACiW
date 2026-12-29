@@ -1,0 +1,64 @@
+name: CD Build & Push Images (GHCR)
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: api-gateway
+            dockerfile: services/api-gateway/Dockerfile
+            context: .
+          - name: user-service
+            dockerfile: services/user-service/Dockerfile
+            context: .
+          - name: workout-plan-service
+            dockerfile: services/workout-plan-service/Dockerfile
+            context: .
+          - name: training-log-service
+            dockerfile: services/training-log-service/Dockerfile
+            context: .
+          - name: body-metrics-service
+            dockerfile: services/body-metrics-service/Dockerfile
+            context: .
+          - name: social-feed-service
+            dockerfile: services/social-feed-service/Dockerfile
+            context: .
+          - name: frontend
+            dockerfile: frontend/Dockerfile
+            context: ./frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/metadata-action@v5
+        id: meta
+        with:
+          images: ghcr.io/${{ github.repository_owner }}/workout-platform/${{ matrix.name }}
+          tags: |
+            type=sha,prefix=sha-
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
