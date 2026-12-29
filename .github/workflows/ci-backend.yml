@@ -36,6 +36,6 @@ jobs:
         run: |
           uv venv .venv
           uv pip install --python .venv/bin/python ./libs/shared
-          uv pip install --python .venv/bin/python -e "./services/${{ matrix.service }}[dev]"
-          PYTHONPATH="services/${{ matrix.service }}" .venv/bin/pytest "services/${{ matrix.service }}/tests" -v
+          uv pip install --python .venv/bin/python -r "services/${{ matrix.service }}/pyproject.toml" --extra dev
+          PYTHONPATH="libs/shared:services/${{ matrix.service }}" .venv/bin/pytest "services/${{ matrix.service }}/tests" -v
           .venv/bin/ruff check libs/shared "services/${{ matrix.service }}"
